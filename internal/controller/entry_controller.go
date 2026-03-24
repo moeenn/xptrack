@@ -2,10 +2,10 @@ package controller
 
 import (
 	"net/http"
-	"sqlite/internal/models"
-	"sqlite/internal/repo"
 	"strconv"
 	"time"
+	"xptrack/internal/models"
+	"xptrack/internal/repo"
 
 	"github.com/google/uuid"
 )
@@ -20,6 +20,7 @@ func (c *EntryController) Register(mux *http.ServeMux) {
 	mux.HandleFunc("GET /income", c.listIncomePage)
 	mux.HandleFunc("GET /summary", c.summaryPage)
 	mux.HandleFunc("POST /add", c.addEntry)
+	mux.HandleFunc("POST /remove", c.removeEntry)
 	mux.HandleFunc("/", c.homeRedirect)
 }
 
@@ -28,8 +29,9 @@ func (c *EntryController) homeRedirect(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *EntryController) listExpensesPage(w http.ResponseWriter, r *http.Request) {
+	kind := models.EntryKindExpense
 	expenses, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
-		Kind: models.EntryKindExpense,
+		Kind: &kind,
 	})
 
 	if err != nil {
@@ -55,8 +57,9 @@ func (c *EntryController) listExpensesPage(w http.ResponseWriter, r *http.Reques
 }
 
 func (c *EntryController) listIncomePage(w http.ResponseWriter, r *http.Request) {
+	kind := models.EntryKindIncome
 	expenses, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
-		Kind: models.EntryKindIncome,
+		Kind: &kind,
 	})
 
 	if err != nil {
@@ -117,12 +120,57 @@ func (c *EntryController) addEntry(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *EntryController) summaryPage(w http.ResponseWriter, r *http.Request) {
+	entries, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
+		Kind: nil,
+	})
+
+	if err != nil {
+		c.Render(w, "error_page.html", nil)
+		return
+	}
+
+	var totalExp int64
+	var totalInc int64
+
+	for _, entry := range entries {
+		switch entry.Kind {
+		case models.EntryKindExpense:
+			totalExp += entry.Amount
+
+		case models.EntryKindIncome:
+			totalInc += entry.Amount
+		}
+	}
+
+	diff := totalInc - totalExp
 	pageArgs := SummaryPageArgs{
 		Page:          "SUM",
-		ExpensesTotal: "20,000",
-		IncomeString:  "35,000",
-		Diff:          "15,000",
+		ExpensesTotal: currencyFormatter.Sprintf("%d", totalExp),
+		IncomeTotal:   currencyFormatter.Sprintf("%d", totalInc),
+		Diff:          currencyFormatter.Sprintf("%d", diff),
 	}
 
 	c.Render(w, "summary_page.html", pageArgs)
+}
+
+func (c *EntryController) removeEntry(w http.ResponseWriter, r *http.Request) {
+	id := r.FormValue("id")
+	kind := r.FormValue("kind")
+
+	err := c.EntryRepo.DeleteEntry(repo.DeleteEntryArgs{
+		Id: id,
+	})
+
+	if err != nil {
+		c.Logger.Error("failed to delete entry", "error", err.Error(), "id", id)
+		c.Render(w, "error_page.html", nil)
+		return
+	}
+
+	redirectUrl := "/expenses"
+	if kind == "INC" {
+		redirectUrl = "/income"
+	}
+
+	http.Redirect(w, r, redirectUrl, http.StatusFound)
 }

@@ -1,17 +1,24 @@
 package main
 
 import (
+	"embed"
 	"fmt"
 	"html/template"
 	"log/slog"
 	"net/http"
 	"os"
-	"sqlite/internal/controller"
-	"sqlite/internal/database.go"
-	"sqlite/internal/repo"
+	"xptrack/internal/controller"
+	"xptrack/internal/database.go"
+	"xptrack/internal/repo"
 
 	_ "modernc.org/sqlite"
 )
+
+//go:embed views
+var templateFiles embed.FS
+
+//go:embed public
+var publicFiles embed.FS
 
 const dbFile string = "./site.db"
 
@@ -23,7 +30,7 @@ func run() error {
 	}
 	defer db.Close()
 
-	views, err := template.ParseGlob("./views/*/*.html")
+	views, err := template.ParseFS(templateFiles, "views/*/*.html")
 	if err != nil {
 		return fmt.Errorf("failed to load views: %w", err)
 	}
@@ -36,8 +43,9 @@ func run() error {
 
 	mux := http.NewServeMux()
 	{
-		fs := http.FileServer(http.Dir("./public"))
-		mux.Handle("/public/", http.StripPrefix("/public", fs))
+		// fs := http.FileServer(http.Dir("./public"))
+		// mux.Handle("/public/", http.StripPrefix("/public", fs))
+		mux.Handle("/public/", http.FileServer(http.FS(publicFiles)))
 		entryController.Register(mux)
 	}
 

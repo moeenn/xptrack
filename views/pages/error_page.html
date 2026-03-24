@@ -2,10 +2,8 @@
 <title>XPTrack - Something went wrong</title>
 {{ end }}
 
-{{ define "base_layout_content" }}
+{{ template "base_layout.start" . }}
 <main>
     <p>Something went wrong.</p>
 </main>
-{{ end }}
-
-{{ template "base_layout" . }}
+{{ template "base_layout.end" . }}

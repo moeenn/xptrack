@@ -1,30 +1,24 @@
-{{ define "meta"}}
-<title>XPTrack - Summary</title>
-{{ end }}
-
-{{ define "base_layout_content" }}
+{{ template "base_layout.start" . }}
 <main>
     {{ template "page_tabs" . }}
 
     <div class="summary-totals">
         <div>
             <span class="label">Income</span>
-            <span class="amount">100,000</span>
+            <span class="amount">{{ .IncomeTotal }}</span>
         </div>
 
         <div>
             <span class="label">Expenses</span>
-            <span class="amount">- 80,000</span>
+            <span class="amount">-{{ .ExpensesTotal }}</span>
         </div>
 
         <hr />
 
         <div>
             <span class="label">Balance</span>
-            <span class="amount">20,000</span>
+            <span class="amount">{{ .Diff }}</span>
         </div>
     </div>
 </main>
-{{ end }}
-
-{{ template "base_layout" . }}
+{{ template "base_layout.end" . }}

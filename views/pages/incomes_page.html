@@ -1,8 +1,4 @@
-{{ define "meta"}}
-<title>XPTrack - Incomes</title>
-{{ end }}
-
-{{ define "base_layout_content" }}
+{{ template "base_layout.start" . }}
 <main>
     {{ template "page_tabs" . }}
     {{ template "entry_form" . }}
@@ -18,6 +14,4 @@
         {{ end }}
     </div>
 </main>
-{{ end }}
-
-{{ template "base_layout" . }}
+{{ template "base_layout.end" . }}

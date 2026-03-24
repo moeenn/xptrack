@@ -1,4 +1,4 @@
-{{ define "base_layout" }}
+{{ define "base_layout.start" }}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,11 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/public/css/style.css" />
-    {{ template "meta" . }}
+    <title>XPTrack</title>
 </head>
 
 <body>
-    {{ block "base_layout_content" . }}{{ end }}
+    {{ end }}
+
+    {{ define "base_layout.end" }}
 </body>
 
 </html>

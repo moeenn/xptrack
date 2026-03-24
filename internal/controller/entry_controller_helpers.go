@@ -1,7 +1,7 @@
 package controller
 
 import (
-	"sqlite/internal/models"
+	"xptrack/internal/models"
 
 	"golang.org/x/text/language"
 	"golang.org/x/text/message"
@@ -36,6 +36,6 @@ type ExpensesPageArgs struct {
 type SummaryPageArgs struct {
 	Page          string
 	ExpensesTotal string
-	IncomeString  string
+	IncomeTotal   string
 	Diff          string
 }

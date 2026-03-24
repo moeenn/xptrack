@@ -2,7 +2,7 @@ package repo
 
 import (
 	"errors"
-	"sqlite/internal/models"
+	"xptrack/internal/models"
 )
 
 type EntryRepo struct {
@@ -11,12 +11,12 @@ type EntryRepo struct {
 
 const listEntriesQuery string = `
 	select * from entries e
-	where e.kind = :kind
+	where (:kind is null or e.kind = :kind)
 	order by e.created_at desc
 `
 
 type ListEntriesArgs struct {
-	Kind models.EntryKind `db:"kind"`
+	Kind *models.EntryKind `db:"kind"`
 }
 
 func (r *EntryRepo) ListEntries(args ListEntriesArgs) ([]*models.Entry, error) {

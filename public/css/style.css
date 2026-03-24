@@ -100,11 +100,24 @@ body {
 .expense-item {
     display: flex;
     padding: var(--space-2);
+    padding-left: 0;
     cursor: pointer;
     color: var(--fg-normal);
 
     span {
         font-size: var(--font-sizs-base);
+    }
+
+    .icon {
+        padding: 0 var(--space-1);
+        height: 100%;
+        cursor: pointer;
+        border: none;
+        background: none;
+
+        &:hover {
+            color: red;
+        }
     }
 
     .title {
