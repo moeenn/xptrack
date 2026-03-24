@@ -1,0 +1,7 @@
+{{ define "page_tabs" }}
+<div class="tabs">
+    <a href="/expenses" {{ if eq .Page "EXP" }} class="active" {{ end }}>Expenses</a>
+    <a href="/income" {{ if eq .Page "INC" }} class="active" {{ end }}>Incomes</a>
+    <a href="/summary" {{ if eq .Page "SUM" }} class="active" {{ end }}>Summary</a>
+</div>
+{{ end }}

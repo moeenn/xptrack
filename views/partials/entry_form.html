@@ -1,0 +1,7 @@
+{{ define "entry_form" }}
+<form method="post" action="/add?kind={{ .Page }}" class="expense-form">
+    <input type="number" min="0" required placeholder="Amount" name="amount" id="amount" />
+    <input type="text" minLength="4" required placeholder="Description" name="title" id="title" />
+    <button class="submit">Save</button>
+</form>
+{{ end }}

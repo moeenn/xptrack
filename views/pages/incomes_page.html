@@ -1,0 +1,23 @@
+{{ define "meta"}}
+<title>XPTrack - Incomes</title>
+{{ end }}
+
+{{ define "base_layout_content" }}
+<main>
+    {{ template "page_tabs" . }}
+    {{ template "entry_form" . }}
+
+    <div class="totals">
+        <span class="label">Total</span>
+        <span class="amount">{{ .Total }}</span>
+    </div>
+
+    <div id="expenses-list">
+        {{ range .Entries }}
+        {{ template "entry_card" . }}
+        {{ end }}
+    </div>
+</main>
+{{ end }}
+
+{{ template "base_layout" . }}
