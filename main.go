@@ -8,7 +8,7 @@ import (
 	"net/http"
 	"os"
 	"xptrack/internal/controller"
-	"xptrack/internal/database.go"
+	"xptrack/internal/database"
 	"xptrack/internal/repo"
 
 	_ "modernc.org/sqlite"

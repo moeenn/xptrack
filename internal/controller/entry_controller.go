@@ -5,10 +5,9 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+	"xptrack/internal/id"
 	"xptrack/internal/models"
 	"xptrack/internal/repo"
-
-	"github.com/google/uuid"
 )
 
 type EntryController struct {
@@ -86,7 +85,7 @@ func (c *EntryController) addEntry(w http.ResponseWriter, r *http.Request) {
 	kindModel := models.EntryKind(kind)
 	createdAt := time.Now()
 	newEntry := models.Entry{
-		Id:            uuid.NewString(),
+		Id:            id.New(),
 		Amount:        int64(parsedAmount),
 		Title:         title,
 		Kind:          kindModel,

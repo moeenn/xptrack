@@ -4,6 +4,7 @@ go 1.25.0
 
 require (
 	github.com/jmoiron/sqlx v1.4.0
+	github.com/oklog/ulid/v2 v2.1.1
 	golang.org/x/text v0.35.0
 	modernc.org/sqlite v1.47.0
 )
