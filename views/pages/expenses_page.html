@@ -10,7 +10,13 @@
 
     <div id="expenses-list">
         {{ range .Entries }}
-        {{ template "entry_card" . }}
+        <div>
+        	<p class="month">{{ .Month }}</p>
+         	{{ range .Entries }}
+         	{{ template "entry_card" . }}
+            {{ end }}
+        </div>
+
         {{ end }}
     </div>
 </main>

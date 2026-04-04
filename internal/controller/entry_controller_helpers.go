@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"fmt"
 	"xptrack/internal/models"
 
 	"golang.org/x/text/language"
@@ -27,15 +28,50 @@ func entryDtoFromModel(entry *models.Entry) EntryDto {
 	}
 }
 
+type MonthyEntry struct {
+	Month   string
+	Entries []EntryDto
+}
+
 type ExpensesPageArgs struct {
 	Total   string
 	Page    string
-	Entries []EntryDto
+	Entries []MonthyEntry
 }
 
 type SummaryPageArgs struct {
 	Page          string
+	SelectedMonth string // format: 2006-03
 	ExpensesTotal string
 	IncomeTotal   string
 	Diff          string
+}
+
+func groupEntriesByMonths(entries []*models.Entry) ([]MonthyEntry, int64) {
+	var total int64
+	grouped := make(map[string][]EntryDto)
+
+	for _, exp := range entries {
+		total += exp.Amount
+		dto := entryDtoFromModel(exp)
+		month := fmt.Sprintf("%d - %s", exp.CreatedAtTime.Year(), exp.CreatedAtTime.Month())
+
+		if found, ok := grouped[month]; !ok {
+			grouped[month] = []EntryDto{dto}
+		} else {
+			found = append(found, dto)
+		}
+	}
+
+	groupedEntries := make([]MonthyEntry, len(grouped))
+	i := 0
+	for month, entries := range grouped {
+		groupedEntries[i] = MonthyEntry{
+			Month:   month,
+			Entries: entries,
+		}
+		i++
+	}
+
+	return groupedEntries, total
 }

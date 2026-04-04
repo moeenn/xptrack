@@ -1,6 +1,7 @@
 package controller
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 	"time"
@@ -39,18 +40,11 @@ func (c *EntryController) listExpensesPage(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	var total int64 = 0
-	expDtos := make([]EntryDto, len(expenses))
-
-	for i, exp := range expenses {
-		total += exp.Amount
-		expDtos[i] = entryDtoFromModel(exp)
-	}
-
+	groupedEntries, total := groupEntriesByMonths(expenses)
 	pageArgs := ExpensesPageArgs{
 		Page:    "EXP",
 		Total:   currencyFormatter.Sprintf("%d", total),
-		Entries: expDtos,
+		Entries: groupedEntries,
 	}
 
 	c.Render(w, "expenses_page.html", pageArgs)
@@ -58,7 +52,7 @@ func (c *EntryController) listExpensesPage(w http.ResponseWriter, r *http.Reques
 
 func (c *EntryController) listIncomePage(w http.ResponseWriter, r *http.Request) {
 	kind := models.EntryKindIncome
-	expenses, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
+	income, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
 		Kind: &kind,
 	})
 
@@ -67,18 +61,11 @@ func (c *EntryController) listIncomePage(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	var total int64 = 0
-	incomeDtos := make([]EntryDto, len(expenses))
-
-	for i, exp := range expenses {
-		total += exp.Amount
-		incomeDtos[i] = entryDtoFromModel(exp)
-	}
-
+	groupedEntries, total := groupEntriesByMonths(income)
 	pageArgs := ExpensesPageArgs{
 		Page:    "INC",
 		Total:   currencyFormatter.Sprintf("%d", total),
-		Entries: incomeDtos,
+		Entries: groupedEntries,
 	}
 
 	c.Render(w, "incomes_page.html", pageArgs)
@@ -97,12 +84,14 @@ func (c *EntryController) addEntry(w http.ResponseWriter, r *http.Request) {
 	}
 
 	kindModel := models.EntryKind(kind)
+	createdAt := time.Now()
 	newEntry := models.Entry{
-		Id:        uuid.NewString(),
-		Amount:    int64(parsedAmount),
-		Title:     title,
-		Kind:      kindModel,
-		CreatedAt: time.Now().Format(time.DateTime),
+		Id:            uuid.NewString(),
+		Amount:        int64(parsedAmount),
+		Title:         title,
+		Kind:          kindModel,
+		CreatedAt:     createdAt.Format(time.DateTime),
+		CreatedAtTime: createdAt,
 	}
 
 	if err := c.EntryRepo.CreateEntry(newEntry); err != nil {
@@ -120,6 +109,17 @@ func (c *EntryController) addEntry(w http.ResponseWriter, r *http.Request) {
 }
 
 func (c *EntryController) summaryPage(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query()
+	monthQ := query.Get("month")
+	yearQ := query.Get("year")
+	if monthQ == "" || yearQ == "" {
+		now := time.Now()
+		monthQ = fmt.Sprintf("%d", now.Month())
+		yearQ = fmt.Sprintf("%d", now.Year())
+	}
+
+	// TODO: complete implementation.
+
 	entries, err := c.EntryRepo.ListEntries(repo.ListEntriesArgs{
 		Kind: nil,
 	})
@@ -148,6 +148,7 @@ func (c *EntryController) summaryPage(w http.ResponseWriter, r *http.Request) {
 		ExpensesTotal: currencyFormatter.Sprintf("%d", totalExp),
 		IncomeTotal:   currencyFormatter.Sprintf("%d", totalInc),
 		Diff:          currencyFormatter.Sprintf("%d", diff),
+		SelectedMonth: fmt.Sprintf("%s-%02s", yearQ, monthQ),
 	}
 
 	c.Render(w, "summary_page.html", pageArgs)

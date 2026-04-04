@@ -2,6 +2,7 @@ package repo
 
 import (
 	"errors"
+	"time"
 	"xptrack/internal/models"
 )
 
@@ -11,12 +12,15 @@ type EntryRepo struct {
 
 const listEntriesQuery string = `
 	select * from entries e
-	where (:kind is null or e.kind = :kind)
+	where (:kind is null or e.kind = :kind) and
+	      (:month_start is null or e.created_at between :month_start and :month_end)
 	order by e.created_at desc
 `
 
 type ListEntriesArgs struct {
-	Kind *models.EntryKind `db:"kind"`
+	MonthStart *string           `db:"month_start"`
+	MonthEnd   *string           `db:"month_end"`
+	Kind       *models.EntryKind `db:"kind"`
 }
 
 func (r *EntryRepo) ListEntries(args ListEntriesArgs) ([]*models.Entry, error) {
@@ -34,6 +38,13 @@ func (r *EntryRepo) ListEntries(args ListEntriesArgs) ([]*models.Entry, error) {
 			r.Logger.Error("failed to read entry", "error", err.Error())
 			return nil, errors.New("failed to read entries")
 		}
+
+		entry.CreatedAtTime, err = time.Parse(time.DateTime, entry.CreatedAt)
+		if err != nil {
+			r.Logger.Error("unexpected time format on entry", "entry_id", entry.Id, "error", err.Error())
+			return nil, errors.New("failed to read entries")
+		}
+
 		result = append(result, &entry)
 	}
 

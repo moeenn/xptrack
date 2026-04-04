@@ -49,12 +49,13 @@ func run() error {
 		entryController.Register(mux)
 	}
 
+	address := "0.0.0.0:3000"
 	server := &http.Server{
-		Addr:    "0.0.0.0:3000",
+		Addr:    address,
 		Handler: mux,
 	}
 
-	logger.Info("starting server")
+	logger.Info("starting server", "address", address)
 	return server.ListenAndServe()
 }
 

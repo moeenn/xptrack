@@ -1,24 +1,33 @@
 {{ template "base_layout.start" . }}
 <main>
-    {{ template "page_tabs" . }}
+	{{ template "page_tabs" . }}
 
-    <div class="summary-totals">
-        <div>
-            <span class="label">Income</span>
-            <span class="amount">{{ .IncomeTotal }}</span>
-        </div>
+	<form method="get">
+		<input
+			class="selected-month"
+			name="month"
+			type="month"
+			value="{{ .SelectedMonth }}"
+		/>
+	</form>
 
-        <div>
-            <span class="label">Expenses</span>
-            <span class="amount">-{{ .ExpensesTotal }}</span>
-        </div>
+	<div class="summary-totals">
+		<div>
+			<span class="label">Income</span>
+			<span class="amount">{{ .IncomeTotal }}</span>
+		</div>
 
-        <hr />
+		<div>
+			<span class="label">Expenses</span>
+			<span class="amount">-{{ .ExpensesTotal }}</span>
+		</div>
 
-        <div>
-            <span class="label">Balance</span>
-            <span class="amount">{{ .Diff }}</span>
-        </div>
-    </div>
+		<hr />
+
+		<div>
+			<span class="label">Balance</span>
+			<span class="amount">{{ .Diff }}</span>
+		</div>
+	</div>
 </main>
 {{ template "base_layout.end" . }}
