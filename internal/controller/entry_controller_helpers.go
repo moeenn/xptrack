@@ -59,7 +59,7 @@ func groupEntriesByMonths(entries []*models.Entry) ([]MonthyEntry, int64) {
 		if found, ok := grouped[month]; !ok {
 			grouped[month] = []EntryDto{dto}
 		} else {
-			found = append(found, dto)
+			grouped[month] = append(found, dto)
 		}
 	}
 
